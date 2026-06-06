@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} - 成绩管理系统{% endblock %}
+{% block content %}
+  <section class="section-head">
+    <div>
+      <h1>{{ action }}</h1>
+      <p>学号是唯一字段，用于关联成绩记录。</p>
+    </div>
+  </section>
+
+  <form method="post" class="panel form-grid two-cols">
+    <label>
+      学号
+      <input name="student_no" value="{{ student.student_no }}" required>
+    </label>
+    <label>
+      姓名
+      <input name="name" value="{{ student.name }}" required>
+    </label>
+    <label>
+      性别
+      <select name="gender">
+        {% set gender = student.gender %}
+        <option value="" {% if not gender %}selected{% endif %}>未填写</option>
+        <option value="男" {% if gender == "男" %}selected{% endif %}>男</option>
+        <option value="女" {% if gender == "女" %}selected{% endif %}>女</option>
+      </select>
+    </label>
+    <label>
+      入学年份
+      <input name="enrolled_year" type="number" min="2000" max="2100" value="{{ student.enrolled_year }}">
+    </label>
+    <label>
+      专业
+      <input name="major" value="{{ student.major }}">
+    </label>
+    <label>
+      班级
+      <input name="class_name" value="{{ student.class_name }}">
+    </label>
+    <label class="full">
+      联系电话
+      <input name="phone" value="{{ student.phone }}">
+    </label>
+    <div class="form-actions full">
+      <button class="primary" type="submit">保存</button>
+      <a class="button" href="{{ url_for('main.students') }}">返回</a>
+    </div>
+  </form>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}首页 - 成绩管理系统{% endblock %}
+{% block content %}
+  <section class="hero">
+    <div>
+      <h1>成绩管理工作台</h1>
+      <p>集中维护学生、课程和成绩记录，自动计算总评成绩并生成课程统计。</p>
+    </div>
+    <div class="hero-actions">
+      <a class="button primary" href="{{ url_for('main.score_new') }}">录入成绩</a>
+      <a class="button" href="{{ url_for('main.export_scores') }}">导出 CSV</a>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <article><span>学生数</span><strong>{{ counts.students }}</strong></article>
+    <article><span>课程数</span><strong>{{ counts.courses }}</strong></article>
+    <article><span>成绩记录</span><strong>{{ counts.scores }}</strong></article>
+    <article><span>平均总评</span><strong>{{ counts.avg_final or "暂无" }}</strong></article>
+  </section>
+
+  <section class="content-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>课程统计</h2>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>课程</th>
+            <th>人数</th>
+            <th>平均</th>
+            <th>最高</th>
+            <th>最低</th>
+            <th>及格率</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in stats %}
+            <tr>
+              <td>{{ item.course_code }} {{ item.name }}</td>
+              <td>{{ item.score_count }}</td>
+              <td>{{ item.avg_score or "-" }}</td>
+              <td>{{ item.max_score or "-" }}</td>
+              <td>{{ item.min_score or "-" }}</td>
+              <td>{% if item.pass_rate is not none %}{{ item.pass_rate }}%{% else %}-{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>最近更新</h2>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>学号</th>
+            <th>姓名</th>
+            <th>课程</th>
+            <th>总评</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in recent_scores %}
+            <tr>
+              <td>{{ item.student_no }}</td>
+              <td>{{ item.student_name }}</td>
+              <td>{{ item.course_name }}</td>
+              <td>{{ item.final_score }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4">暂无成绩记录。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <form method="post" action="{{ url_for('main.reset_demo') }}" class="reset-form">
+        <button type="submit" onclick="return confirm('将清空当前数据并恢复演示数据，是否继续？')">恢复演示数据</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

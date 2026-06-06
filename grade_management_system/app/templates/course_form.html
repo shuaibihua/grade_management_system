@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} - 成绩管理系统{% endblock %}
+{% block content %}
+  <section class="section-head">
+    <div>
+      <h1>{{ action }}</h1>
+      <p>课程编号是唯一字段，用于成绩录入和统计。</p>
+    </div>
+  </section>
+
+  <form method="post" class="panel form-grid two-cols">
+    <label>
+      课程编号
+      <input name="course_code" value="{{ course.course_code }}" required>
+    </label>
+    <label>
+      课程名称
+      <input name="name" value="{{ course.name }}" required>
+    </label>
+    <label>
+      学分
+      <input name="credit" type="number" min="0" step="0.5" value="{{ course.credit or 0 }}" required>
+    </label>
+    <label>
+      任课教师
+      <input name="teacher" value="{{ course.teacher }}">
+    </label>
+    <div class="form-actions full">
+      <button class="primary" type="submit">保存</button>
+      <a class="button" href="{{ url_for('main.courses') }}">返回</a>
+    </div>
+  </form>
+{% endblock %}

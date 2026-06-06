@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}学生管理 - 成绩管理系统{% endblock %}
+{% block content %}
+  <section class="section-head">
+    <div>
+      <h1>学生管理</h1>
+      <p>维护学生基础信息，删除学生时会同步删除其成绩记录。</p>
+    </div>
+    <a class="button primary" href="{{ url_for('main.student_new') }}">新增学生</a>
+  </section>
+
+  <form class="toolbar" method="get">
+    <input name="keyword" value="{{ keyword }}" placeholder="按学号、姓名、专业、班级搜索">
+    <button type="submit">搜索</button>
+    <a class="button" href="{{ url_for('main.students') }}">重置</a>
+  </form>
+
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>学号</th>
+          <th>姓名</th>
+          <th>性别</th>
+          <th>专业</th>
+          <th>班级</th>
+          <th>入学年份</th>
+          <th>成绩数</th>
+          <th>平均总评</th>
+          <th class="actions">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in students %}
+          <tr>
+            <td>{{ student.student_no }}</td>
+            <td>{{ student.name }}</td>
+            <td>{{ student.gender or "-" }}</td>
+            <td>{{ student.major or "-" }}</td>
+            <td>{{ student.class_name or "-" }}</td>
+            <td>{{ student.enrolled_year or "-" }}</td>
+            <td>{{ student.score_count }}</td>
+            <td>{{ student.avg_final or "-" }}</td>
+            <td class="actions">
+              <a href="{{ url_for('main.student_edit', student_id=student.id) }}">编辑</a>
+              <form method="post" action="{{ url_for('main.student_delete', student_id=student.id) }}">
+                <button type="submit" onclick="return confirm('确认删除该学生及其成绩？')">删除</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="9">没有找到学生记录。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

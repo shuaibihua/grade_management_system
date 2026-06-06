@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}课程管理 - 成绩管理系统{% endblock %}
+{% block content %}
+  <section class="section-head">
+    <div>
+      <h1>课程管理</h1>
+      <p>维护课程编号、课程名称、学分和任课教师。</p>
+    </div>
+    <a class="button primary" href="{{ url_for('main.course_new') }}">新增课程</a>
+  </section>
+
+  <form class="toolbar" method="get">
+    <input name="keyword" value="{{ keyword }}" placeholder="按课程编号、课程名称、教师搜索">
+    <button type="submit">搜索</button>
+    <a class="button" href="{{ url_for('main.courses') }}">重置</a>
+  </form>
+
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>课程编号</th>
+          <th>课程名称</th>
+          <th>学分</th>
+          <th>任课教师</th>
+          <th>成绩数</th>
+          <th>平均总评</th>
+          <th class="actions">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in courses %}
+          <tr>
+            <td>{{ course.course_code }}</td>
+            <td>{{ course.name }}</td>
+            <td>{{ "%.1f"|format(course.credit) }}</td>
+            <td>{{ course.teacher or "-" }}</td>
+            <td>{{ course.score_count }}</td>
+            <td>{{ course.avg_final or "-" }}</td>
+            <td class="actions">
+              <a href="{{ url_for('main.course_edit', course_id=course.id) }}">编辑</a>
+              <form method="post" action="{{ url_for('main.course_delete', course_id=course.id) }}">
+                <button type="submit" onclick="return confirm('确认删除该课程及其成绩？')">删除</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7">没有找到课程记录。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

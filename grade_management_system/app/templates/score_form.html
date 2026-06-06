@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} - 成绩管理系统{% endblock %}
+{% block content %}
+  <section class="section-head">
+    <div>
+      <h1>{{ action }}</h1>
+      <p>同一学生、同一课程、同一学期只能保留一条成绩记录。</p>
+    </div>
+  </section>
+
+  <form method="post" class="panel form-grid two-cols">
+    <label>
+      学生
+      <select name="student_id" required>
+        <option value="">请选择学生</option>
+        {% for student in students %}
+          <option value="{{ student.id }}" {% if score.student_id|string == student.id|string %}selected{% endif %}>
+            {{ student.student_no }} {{ student.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      课程
+      <select name="course_id" required>
+        <option value="">请选择课程</option>
+        {% for course in courses %}
+          <option value="{{ course.id }}" {% if score.course_id|string == course.id|string %}selected{% endif %}>
+            {{ course.course_code }} {{ course.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      学期
+      <input name="term" value="{{ score.term or '2025-2026-2' }}" required>
+    </label>
+    <label>
+      平时成绩
+      <input name="usual_score" type="number" min="0" max="100" step="0.1" value="{{ score.usual_score }}" required>
+    </label>
+    <label>
+      考试成绩
+      <input name="exam_score" type="number" min="0" max="100" step="0.1" value="{{ score.exam_score }}" required>
+    </label>
+    <div class="hint full">总评成绩无需手动输入，系统展示时自动计算。</div>
+    <div class="form-actions full">
+      <button class="primary" type="submit">保存</button>
+      <a class="button" href="{{ url_for('main.scores') }}">返回</a>
+    </div>
+  </form>
+{% endblock %}

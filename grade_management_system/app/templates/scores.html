@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}成绩管理 - 成绩管理系统{% endblock %}
+{% block content %}
+  <section class="section-head">
+    <div>
+      <h1>成绩管理</h1>
+      <p>总评成绩按 40% 平时成绩 + 60% 考试成绩自动计算。</p>
+    </div>
+    <a class="button primary" href="{{ url_for('main.score_new') }}">新增成绩</a>
+  </section>
+
+  <form class="toolbar multi" method="get">
+    <input name="keyword" value="{{ keyword }}" placeholder="按学号、姓名、课程搜索">
+    <select name="course_id">
+      <option value="">全部课程</option>
+      {% for course in courses %}
+        <option value="{{ course.id }}" {% if selected_course_id|string == course.id|string %}selected{% endif %}>
+          {{ course.course_code }} {{ course.name }}
+        </option>
+      {% endfor %}
+    </select>
+    <input name="term" value="{{ selected_term }}" placeholder="学期，如 2025-2026-2">
+    <button type="submit">筛选</button>
+    <a class="button" href="{{ url_for('main.scores') }}">重置</a>
+    <a class="button" href="{{ url_for('main.export_scores', keyword=keyword, course_id=selected_course_id, term=selected_term) }}">导出 CSV</a>
+  </form>
+
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>学期</th>
+          <th>学号</th>
+          <th>姓名</th>
+          <th>课程</th>
+          <th>平时</th>
+          <th>考试</th>
+          <th>总评</th>
+          <th>等级</th>
+          <th class="actions">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for score in scores %}
+          <tr>
+            <td>{{ score.term }}</td>
+            <td>{{ score.student_no }}</td>
+            <td>{{ score.student_name }}</td>
+            <td>{{ score.course_code }} {{ score.course_name }}</td>
+            <td>{{ score.usual_score }}</td>
+            <td>{{ score.exam_score }}</td>
+            <td><strong>{{ score.final_score }}</strong></td>
+            <td>{{ score.grade_level }}</td>
+            <td class="actions">
+              <a href="{{ url_for('main.score_edit', score_id=score.id) }}">编辑</a>
+              <form method="post" action="{{ url_for('main.score_delete', score_id=score.id) }}">
+                <button type="submit" onclick="return confirm('确认删除该成绩记录？')">删除</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="9">没有找到成绩记录。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
